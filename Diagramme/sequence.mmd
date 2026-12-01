@@ -1,0 +1,34 @@
+sequenceDiagram
+    participant U as Utilisateur
+    participant M as main
+    participant L as LecteurFichier
+    participant J as Jeu
+    participant MC as ModeConsole
+    participant G as Grille
+    participant R as Regle
+    participant C as Cellule
+    participant E as EcrivainFichier
+
+    U->>M: ./main grille.txt console
+    M->>L: lire("grille.txt")
+    L-->>M: Grille
+    M->>J: créer Jeu(grille, RegleConway)
+    M->>MC: executer(nbIterations, "grille_out")
+    MC->>E: ecrire(grille initiale)
+    loop jusqu'à stabilité ou nbIterations
+        MC->>J: avancer()
+        J->>G: calculerGenerationSuivante(regle)
+        loop pour chaque cellule
+            G->>G: compterVoisinesVivantes(l, c)
+            G->>R: estVivanteApres(vivante, nbVoisines)
+            R-->>G: vivante ou morte
+        end
+        loop pour chaque cellule
+            G->>C: appliquer(vivante)
+        end
+        G-->>J: true si la grille a changé
+        J-->>MC: true si la grille a changé
+        MC->>E: ecrire(grille, iteration N)
+    end
+    MC-->>M: terminé
+    M-->>U: fin
