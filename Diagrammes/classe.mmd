@@ -57,10 +57,10 @@ classDiagram
     Jeu *-- Grille
     Jeu o-- Regle : utilise
 
-    class EcrivainFichier {
+    class LecteurFichier {
         +lire(chemin string) Grille$
     }
-    class LecteurFichier {
+    class EcrivainFichier {
         +ecrire(grille Grille, chemin string) void$
     }
     class ModeConsole {
@@ -73,8 +73,8 @@ classDiagram
         -dessiner() void
         -gererEvenements() void
     }
-    LecteurFichier ..> Grille : crée
-    EcrivainFichier ..> Grille : lit
+    EcrivainFichier ..> Grille : crée
+    LecteurFichier ..> Grille : lit
     ModeConsole --> Jeu
     ModeConsole ..> EcrivainFichier
     AfficheurGraphique --> Jeu
