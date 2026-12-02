@@ -1,0 +1,80 @@
+classDiagram
+    class EtatCellule {
+        <<abstract>>
+        +estVivante() bool
+        +estModifiable() bool
+        +transitionVers(vivante bool) unique_ptr~EtatCellule~
+    }
+    class EtatVivant
+    class EtatMort
+    class EtatObstacle {
+        -vivante : bool
+        +EtatObstacle(vivante bool)
+    }
+    EtatCellule <|-- EtatVivant
+    EtatCellule <|-- EtatMort
+    EtatCellule <|-- EtatObstacle
+
+    class Cellule {
+        -etat : unique_ptr~EtatCellule~
+        +estVivante() bool
+        +appliquer(vivante bool) void
+    }
+    Cellule *-- EtatCellule : possède un état
+
+    class Regle {
+        <<abstract>>
+        +estVivanteApres(vivante bool, voisinesVivantes int) bool
+    }
+    class RegleConway
+    Regle <|-- RegleConway
+
+    class Grille {
+        -nbLignes : int
+        -nbColonnes : int
+        -torique : bool
+        -cellules : vector~Cellule~
+        +Grille(nbLignes int, nbColonnes int, torique bool)
+        +lignes() int
+        +colonnes() int
+        +estVivante(l int, c int) bool
+        +definirCellule(l int, c int, vivante bool) void
+        +compterVoisinesVivantes(l int, c int) int
+        +calculerGenerationSuivante(regle Regle) bool
+        +egale(autre Grille) bool
+    }
+    Grille *-- Cellule : contient n x m
+
+    class Jeu {
+        -grille : Grille
+        -regle : unique_ptr~Regle~
+        -iteration : int
+        +Jeu(grille Grille, regle unique_ptr~Regle~)
+        +avancer() bool
+        +grille() Grille
+        +iteration() int
+    }
+    Jeu *-- Grille
+    Jeu o-- Regle : utilise
+
+    class LecteurFichier {
+        +lire(chemin string) Grille$
+    }
+    class EcrivainFichier {
+        +ecrire(grille Grille, chemin string) void$
+    }
+    class ModeConsole {
+        +ModeConsole(jeu Jeu)
+        +executer(nbIterations int, dossierSortie string) void
+    }
+    class AfficheurGraphique {
+        +AfficheurGraphique(jeu Jeu)
+        +executer() void
+        -dessiner() void
+        -gererEvenements() void
+    }
+    LecteurFichier ..> Grille : crée
+    EcrivainFichier ..> Grille : lit
+    ModeConsole --> Jeu
+    ModeConsole ..> EcrivainFichier
+    AfficheurGraphique --> Jeu

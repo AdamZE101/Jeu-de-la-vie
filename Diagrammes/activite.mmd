@@ -1,0 +1,39 @@
+flowchart TD
+    A([Début]) --> B[Lire les arguments : fichier et mode]
+    B --> C{Fichier valide ?}
+    C -- Non --> D[Afficher l'erreur]
+    D --> Z([Fin])
+    C -- Oui --> E[Créer la Grille et les Cellules]
+    E --> F[Créer le Jeu avec RegleConway]
+    F --> G{Mode choisi ?}
+    G -- Console --> H[Écrire l'état initial dans le dossier _out]
+    G -- Graphique --> M[Ouvrir la fenêtre SFML]
+    H --> I[Jeu.avancer]
+    I --> J[Écrire la grille de l'itération]
+    J --> K{Grille stable ou max atteint ?}
+    K -- Non --> I
+    K -- Oui --> Z
+    M --> N[Jeu.avancer puis dessiner la grille]
+    N --> O[Attendre le délai réglé]
+    O --> P{Fenêtre fermée ou grille stable ?}
+    P -- Non --> N
+    P -- Oui --> Zflowchart TD
+    A([Début]) --> B[Lire les arguments : fichier et mode]
+    B --> C{Fichier valide ?}
+    C -- Non --> D[Afficher l'erreur]
+    D --> Z([Fin])
+    C -- Oui --> E[Créer la Grille et les Cellules]
+    E --> F[Créer le Jeu avec RegleConway]
+    F --> G{Mode choisi ?}
+    G -- Console --> H[Écrire l'état initial dans le dossier _out]
+    G -- Graphique --> M[Ouvrir la fenêtre SFML]
+    H --> I[Jeu.avancer]
+    I --> J[Écrire la grille de l'itération]
+    J --> K{Grille stable ou max atteint ?}
+    K -- Non --> I
+    K -- Oui --> Z
+    M --> N[Jeu.avancer puis dessiner la grille]
+    N --> O[Attendre le délai réglé]
+    O --> P{Fenêtre fermée ou grille stable ?}
+    P -- Non --> N
+    P -- Oui --> Z
