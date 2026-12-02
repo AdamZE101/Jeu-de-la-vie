@@ -57,10 +57,10 @@ classDiagram
     Jeu *-- Grille
     Jeu o-- Regle : utilise
 
-    class LecteurFichier {
+    class EcrivainFichier {
         +lire(chemin string) Grille$
     }
-    class EcrivainFichier {
+    class LecteurFichier {
         +ecrire(grille Grille, chemin string) void$
     }
     class ModeConsole {
