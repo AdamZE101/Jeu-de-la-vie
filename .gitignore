@@ -66,9 +66,3 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
-
-main
-main-debug
-tests
-*_out/
-.vscode/
