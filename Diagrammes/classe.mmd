@@ -44,6 +44,7 @@ classDiagram
         +egale(autre Grille) bool
     }
     Grille *-- Cellule : contient n x m
+    Grille ..> Regle : interroge
 
     class Jeu {
         -grille : Grille
@@ -51,11 +52,11 @@ classDiagram
         -iteration : int
         +Jeu(grille Grille, regle unique_ptr~Regle~)
         +avancer() bool
-        +grille() Grille
-        +iteration() int
+        +obtenirGrille() Grille
+        +obtenirIteration() int
     }
     Jeu *-- Grille
-    Jeu o-- Regle : utilise
+    Jeu *-- Regle : possède
 
     class LecteurFichier {
         +lire(chemin string) Grille$
@@ -73,8 +74,8 @@ classDiagram
         -dessiner() void
         -gererEvenements() void
     }
-    EcrivainFichier ..> Grille : crée
-    LecteurFichier ..> Grille : lit
+    LecteurFichier ..> Grille : crée
+    EcrivainFichier ..> Grille : lit
     ModeConsole --> Jeu
     ModeConsole ..> EcrivainFichier
     AfficheurGraphique --> Jeu

@@ -1,20 +1,147 @@
 flowchart TD
-    A([Début]) --> B[Lire les arguments : fichier et mode]
-    B --> C{Fichier valide ?}
-    C -- Non --> D[Afficher l'erreur]
-    D --> Z([Fin])
-    C -- Oui --> E[Créer la Grille et les Cellules]
-    E --> F[Créer le Jeu avec RegleConway]
-    F --> G{Mode choisi ?}
-    G -- Console --> H[Écrire l'état initial dans le dossier _out]
-    G -- Graphique --> M[Ouvrir la fenêtre SFML]
-    H --> I[Jeu.avancer]
-    I --> J[Écrire la grille de l'itération]
-    J --> K{Grille stable ou max atteint ?}
-    K -- Non --> I
-    K -- Oui --> Z
-    M --> N[Jeu.avancer puis dessiner la grille]
-    N --> O[Attendre le délai réglé]
-    O --> P{Fenêtre fermée ou grille stable ?}
-    P -- Non --> N
-    P -- Oui --> Z
+    DEBUT(["Lancement : jeu fichier mode options"]) --> A1{"Au moins 2 arguments<br/>fichier + mode ?"}
+    A1 -->|Non| U1["Afficher l'usage"]
+    U1 --> FIN1(["Fin : code 1"])
+    A1 -->|Oui| A2["chemin = argv[1], mode = argv[2]<br/>nbIterations = 10, torique = false"]
+
+    A2 --> A3{"Reste-t-il un argument<br/>optionnel à lire ?"}
+    A3 -->|Oui| A4{"Argument = --torique ?"}
+    A4 -->|Oui| A5["torique = true"]
+    A5 --> A3
+    A4 -->|Non| A6{"Conversion en entier<br/>stoi réussie ?"}
+    A6 -->|Oui| A7["nbIterations = valeur"]
+    A7 --> A3
+    A6 -->|Non| ERR
+
+    A3 -->|Non| L1{"LecteurFichier::lire<br/>Fichier ouvert ?"}
+    L1 -->|Non| ERR
+    L1 -->|Oui| L2{"Lignes et colonnes lues<br/>et toutes deux positives ?"}
+    L2 -->|Non| ERR
+    L2 -->|Oui| L3["Créer Grille lignes x colonnes, torique<br/>toutes les cellules en EtatMort"]
+    L3 --> L4{"Reste-t-il une case<br/>de la matrice à lire ?"}
+    L4 -->|Oui| L5{"Valeur lue ?"}
+    L5 -->|Non| ERR
+    L5 -->|Oui| L6{"Valeur"}
+    L6 -->|0| L7["Cellule reste EtatMort"]
+    L6 -->|1| L8["definirCellule : EtatVivant"]
+    L6 -->|2| L9["placerObstacle : EtatObstacle mort"]
+    L6 -->|3| L10["placerObstacle : EtatObstacle vivant"]
+    L6 -->|autre| ERR
+    L7 --> L4
+    L8 --> L4
+    L9 --> L4
+    L10 --> L4
+
+    L4 -->|Non| J1["Créer Jeu avec la grille<br/>et une RegleConway, iteration = 0"]
+    J1 --> J2{"Règle non nulle ?"}
+    J2 -->|Non| ERR
+    J2 -->|Oui| M{"Mode ?"}
+    M -->|autre| U2["Afficher l'usage"]
+    U2 --> FIN1
+
+    M -->|console| C1["dossier = dossier du fichier / nomFichier_out"]
+    C1 --> C2{"Dossier créé ou<br/>déjà existant ?"}
+    C2 -->|Non| ERR
+    C2 -->|Oui| C3{"i inférieur à nbIterations ?"}
+    C3 -->|Oui| C4[["Jeu::avancer"]]
+    C4 --> C5["chemin = dossier/iteration_N.txt"]
+    C5 --> C6{"Fichier ouvert<br/>en écriture ?"}
+    C6 -->|Non| ERR
+    C6 -->|Oui| C7["Écrire 'lignes colonnes'<br/>puis la matrice en 0 et 1"]
+    C7 --> C8{"La grille a changé ?"}
+    C8 -->|Oui| C3
+    C8 -->|Non| C10["Afficher : Automate stable à l'itération N"]
+    C10 --> C9
+    C3 -->|Non| C9["Afficher : N itération(s) écrite(s) dans dossier"]
+    C9 --> FIN0(["Fin : code 0"])
+
+    M -->|graphique| G1["Créer la fenêtre SFML<br/>colonnes x 10 par lignes x 10 pixels<br/>60 images/s max"]
+    G1 --> G2["Démarrer l'horloge<br/>delaiMs = 100, enPause = false, termine = false"]
+    G2 --> G3{"Fenêtre ouverte ?"}
+    G3 -->|Non| FIN0
+    G3 -->|Oui| G4{"Événement en attente ?"}
+    G4 -->|Oui| G5{"Type d'événement"}
+    G5 -->|Fermeture| G6["Fermer la fenêtre"]
+    G6 --> G4
+    G5 -->|Touche pressée| G7{"Quelle touche ?"}
+    G7 -->|Flèche haut| G13["delaiMs = max 10, delaiMs - 20<br/>simulation plus rapide"]
+    G7 -->|Flèche bas| G14["delaiMs = min 2000, delaiMs + 20<br/>simulation plus lente"]
+    G7 -->|Espace| G15["enPause = inverse de enPause"]
+    G7 -->|Échap| G6
+    G7 -->|autre| G4
+    G13 --> G4
+    G14 --> G4
+    G15 --> G4
+    G5 -->|autre| G4
+
+    G4 -->|Non| G8{"Pas en pause, pas stable<br/>et temps écoulé ≥ delaiMs ?"}
+    G8 -->|Oui| G9[["Jeu::avancer"]]
+    G9 --> G10{"La grille a changé ?"}
+    G10 -->|Non| G11["termine = true<br/>Titre : Jeu de la vie - stable"]
+    G11 --> G12["Redémarrer l'horloge"]
+    G10 -->|Oui| G12
+    G12 --> D1
+    G8 -->|Non| D1
+
+    D1["Effacer la fenêtre en blanc"] --> D2{"Reste-t-il une cellule<br/>à dessiner ?"}
+    D2 -->|Oui| D3{"Obstacle ?"}
+    D3 -->|Oui| D4{"Vivant ?"}
+    D4 -->|Oui| D5["Couleur rouge"]
+    D4 -->|Non| D6["Couleur grise"]
+    D3 -->|Non| D9{"Vivante ?"}
+    D9 -->|Oui| D10["Couleur noire"]
+    D9 -->|Non| D2
+    D5 --> D8["Placer un carré 9x9 en c x 10, l x 10<br/>et le dessiner"]
+    D6 --> D8
+    D10 --> D8
+    D8 --> D2
+    D2 -->|Non| D7["Afficher l'image : display"]
+    D7 --> G3
+
+    ERR["Exception attrapée<br/>Afficher 'Erreur : message'"] --> FIN2(["Fin : code 1"])
+
+    subgraph AV["Sous-processus Jeu::avancer"]
+        V1["Grille::calculerGenerationSuivante<br/>avec RegleConway"] --> V2{"Phase 1 : reste-t-il<br/>une cellule à calculer ?"}
+        V2 -->|Oui| V3["total = 0"]
+        V3 --> V4{"Reste-t-il une des 8<br/>voisines à examiner ?"}
+        V4 -->|Oui| V5{"Grille torique ?"}
+        V5 -->|Oui| V6["Coordonnées ramenées de l'autre côté<br/>par modulo"]
+        V6 --> V8
+        V5 -->|Non| V7{"Voisine dans la grille ?"}
+        V7 -->|Non| V4
+        V7 -->|Oui| V8{"Voisine vivante ?"}
+        V8 -->|Oui| V9["total + 1"]
+        V9 --> V4
+        V8 -->|Non| V4
+        V4 -->|Non| V10{"Cellule vivante ?"}
+        V10 -->|Oui| V11{"total = 2 ou 3 ?"}
+        V11 -->|Oui| V13["prochain = vivante : survie"]
+        V11 -->|Non| V14["prochain = morte"]
+        V10 -->|Non| V12{"total = 3 ?"}
+        V12 -->|Oui| V15["prochain = vivante : naissance"]
+        V12 -->|Non| V14
+        V13 --> V2
+        V14 --> V2
+        V15 --> V2
+
+        V2 -->|Non| V16["aChange = false"]
+        V16 --> V17{"Phase 2 : reste-t-il une<br/>cellule à mettre à jour ?"}
+        V17 -->|Oui| V18{"Cellule modifiable ?"}
+        V18 -->|Non| V19["Obstacle : état inchangé"]
+        V19 --> V17
+        V18 -->|Oui| V20["etat = transitionVers prochain<br/>nouvel EtatVivant ou EtatMort"]
+        V20 --> V21{"État différent d'avant ?"}
+        V21 -->|Oui| V22["aChange = true"]
+        V22 --> V17
+        V21 -->|Non| V17
+        V17 -->|Non| V23["iteration + 1"]
+        V23 --> V24(["Retourner aChange"])
+    end
+
+    C4 -.->|appel| V1
+    G9 -.->|appel| V1
+
+    classDef erreur fill:#f8d7da,stroke:#c0392b
+    classDef fin fill:#d4edda,stroke:#27ae60
+    class ERR,FIN1,FIN2 erreur
+    class FIN0 fin
