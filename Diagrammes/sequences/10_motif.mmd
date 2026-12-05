@@ -1,0 +1,14 @@
+sequenceDiagram
+    actor U as Utilisateur
+    participant AG as AfficheurGraphique
+    participant J as Jeu
+    participant G as Grille
+
+    U->>AG: touche d'un motif, planeur, clignotant ou bloc
+    AG->>AG: choisir les positions du motif
+    AG->>J: obtenirGrille()
+    J-->>AG: Grille
+    loop pour chaque cellule du motif
+        AG->>G: definirCellule(l, c, true)
+    end
+    AG->>AG: stable = non

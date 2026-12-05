@@ -1,0 +1,44 @@
+sequenceDiagram
+    participant X as ModeConsole ou AfficheurGraphique
+    participant J as Jeu
+    participant G as Grille
+    participant R as Regle
+    participant C as Cellule
+    participant S as EtatCellule
+
+    X->>J: avancer()
+    J->>G: calculerGenerationSuivante(regle)
+    G->>G: préparer un tableau temporaire et changé = non
+    loop pour chaque cellule (l, c)
+        G->>G: compterVoisinesVivantes(l, c)
+        loop pour chacune des 8 voisines
+            alt voisine hors de la grille et grille non torique
+                G->>G: ignorer cette voisine
+            else voisine hors de la grille et grille torique
+                G->>G: enrouler la position avec le modulo
+            end
+            G->>C: estVivante()
+            C->>S: estVivante()
+            S-->>C: vrai ou faux
+            C-->>G: vrai ou faux
+        end
+        G->>R: estVivanteApres(vivante, voisinesVivantes)
+        R-->>G: vrai ou faux
+        G->>C: estModifiable()
+        C->>S: estModifiable()
+        S-->>C: vrai ou faux
+        C-->>G: vrai ou faux
+        opt cellule non modifiable, obstacle
+            G->>G: résultat = état actuel, la règle est ignorée
+        end
+        G->>G: ranger le résultat, changé = oui si différent
+    end
+    loop pour chaque cellule
+        G->>C: appliquer(résultat)
+        C->>S: transitionVers(résultat)
+        S-->>C: nouvel état
+        C->>C: remplacer son état
+    end
+    G-->>J: changé
+    J->>J: iteration = iteration + 1
+    J-->>X: changé

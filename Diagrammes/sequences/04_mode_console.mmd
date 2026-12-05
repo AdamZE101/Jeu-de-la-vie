@@ -1,0 +1,33 @@
+sequenceDiagram
+    participant M as main
+    participant MC as ModeConsole
+    participant J as Jeu
+    participant E as EcrivainFichier
+
+    M->>MC: créer ModeConsole(jeu)
+    M->>MC: executer(nbIterations, dossierSortie)
+    MC->>MC: créer le dossier nomFichier_out
+    alt dossier impossible à créer
+        MC-->>M: exception dossier de sortie
+    else dossier prêt
+        MC->>J: obtenirGrille()
+        J-->>MC: Grille
+        MC->>E: ecrire(grille, iteration 0)
+        loop tant que obtenirIteration() est inférieure à nbIterations
+            opt Ctrl+C reçu, arretDemande levé
+                MC-->>M: arrêt propre demandé
+            end
+            MC->>J: avancer()
+            J-->>MC: changé
+            MC->>J: obtenirGrille()
+            J-->>MC: Grille
+            MC->>E: ecrire(grille, iteration courante)
+            opt écriture impossible
+                E-->>MC: exception écriture
+            end
+            opt la grille n'a pas changé
+                MC-->>M: terminé, grille stable
+            end
+        end
+        MC-->>M: terminé, nombre maximum d'itérations atteint
+    end
