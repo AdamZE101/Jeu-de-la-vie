@@ -1,6 +1,6 @@
 # Jeu de la vie en POO C++
 
-Projet POO CESI : le jeu de la vie de Conway en C++17, avec un mode console et un mode graphique SFML 3.
+Projet POO CESI : le jeu de la vie de Conway en C++ Standard, avec un mode console et un mode graphique SFML.
 
 Auteurs : Adam Zemitti et Othmane Tolba Malik
 
