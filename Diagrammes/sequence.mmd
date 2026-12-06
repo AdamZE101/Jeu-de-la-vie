@@ -1,0 +1,10 @@
+sequenceDiagram
+    title Création du jeu
+    participant M as main
+    participant R as RegleConway
+    participant J as Jeu
+
+    Note over M,J: Création du jeu
+    M->>R: créer RegleConway
+    M->>J: créer Jeu(grille, regle)
+    J->>J: iteration = 0
