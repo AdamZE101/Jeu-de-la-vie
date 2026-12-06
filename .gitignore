@@ -68,7 +68,7 @@ Testing/
 .cache/
 
 # les configurations d intillisense pour resoudre l'erreur de compilation avec sfmll
-.vscode/c_cpp_properties.json
+.vscode
 
 # test des headers
 verificationHeaders.cpp
