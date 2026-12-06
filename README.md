@@ -15,7 +15,7 @@ Auteurs : Adam Zemitti et Othmane Tolba Malik
 
 ## Prérequis
 
-Ubuntu ou WSL Ubuntu avec un compilateur C++17, CMake et SFML 3 :
+Ubuntu ou WSL Ubuntu avec un compilateur C++ Standard, CMake et SFML :
 
 ```bash
 sudo apt update
